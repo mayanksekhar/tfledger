@@ -23,7 +23,7 @@ The reader is a security or audit reviewer who receives the ledger or a report a
 | Signing status | Lines printed by `terraform init`, parsed |
 | Lock file state | Git, compared against HEAD |
 | Backend | The backend block in `.terraform/terraform.tfstate`, allowlisted keys only |
-| Credential class | Environment variables and file presence, plus `sts` if requested |
+| Credential class | Environment variables and file presence, plus the account ID and caller ARN if `--sts` is used |
 | Context | CI environment variables, or the local user and host on a workstation |
 
 The full output of `terraform init` is parsed and not stored.
@@ -38,13 +38,13 @@ The full output of `terraform init` is parsed and not stored.
 | A modified `tfledger.py` is used | No | Treat the tool like any other CI dependency: pin it and review changes. |
 | A provider or binary misbehaves while the command runs | No | tfledger measures after the command finishes. It is evidence, not enforcement, and a hostile provider can influence what is measured. |
 | Terraform runs outside the wrapper | No | Those runs are invisible. Reconciling against CloudTrail is planned. |
-| Secrets end up in the ledger | Mostly | Only credential classes and variable names are stored. `-var` and `-backend-config` values are redacted, backend keys are allowlisted, and `init` output is not kept. Other arguments are stored as typed. |
+| Secrets end up in the ledger | Mostly | Only credential classes, the AWS profile name and variable names are stored. `-var` and `-backend-config` values are redacted, backend keys are allowlisted, and `init` output is not kept. Other arguments are stored as typed. |
 | Two writers append at the same time | Yes, on POSIX | Appends take an exclusive file lock and are flushed to disk. Without `fcntl` there is no lock. |
 | The ledger is read as a safety certificate | By design | Reports state facts. "Signed by HashiCorp" is what Terraform printed. A signed provider can still be bad. |
 
 ## Data the ledger holds
 
-Workstation entries include the local user name and host name. CI entries include the repository, actor, commit and run identifiers. Command arguments other than redacted values are stored. Treat the ledger and reports as internal, and scrub them before sharing outside your organization. The ledger directory is created with mode 0700 when it does not exist, and the file itself follows the process umask.
+Backend settings such as the bucket and key names, and the AWS profile name, are stored. With `--sts`, the AWS account ID and caller ARN are stored too. Workstation entries include the local user name and host name. CI entries include the repository, actor, commit and run identifiers. Command arguments other than redacted values are stored. Treat the ledger and reports as internal, and scrub them before sharing outside your organization. The ledger directory is created with mode 0700 when it does not exist, and the file itself follows the process umask.
 
 ## Out of scope
 

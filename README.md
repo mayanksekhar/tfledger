@@ -44,8 +44,8 @@ The ledger is written to `~/.tfledger/ledger.jsonl` by default. Use `--ledger PA
 - The SHA-256 of the provider binaries actually on disk under `.terraform/providers`, and any provider on disk that is not in the lock file.
 - The signing line Terraform printed for each provider installed during `init`.
 - The lock file state at run time: `committed`, `modified`, `staged`, `untracked`, `deleted` or `no_repo`.
-- The backend type and an allowlisted subset of its configuration.
-- The credential class: OIDC web identity, static IAM user key, temporary session key, named profile, or default chain. Only the class is stored, never a key or token value.
+- The backend type and an allowlisted subset of its configuration, such as the S3 bucket, key and region.
+- The credential class: OIDC web identity, static IAM user key, temporary session key, named profile, or default chain. The profile name is stored when `AWS_PROFILE` is set. Key and token values are never stored. With `--sts`, the AWS account ID, the caller ARN and its type (`root`, `iam_user`, `sso_role`, `assumed_role` or `other`) are also recorded.
 - The names, never the values, of `TF_TOKEN_*`, `TF_CLOUD_*` and `TFE_*` environment variables, and whether a Terraform login file exists.
 - CI context for GitHub Actions and GitLab CI (repository, commit, run ID, runner type), or `workstation`.
 
@@ -86,7 +86,7 @@ Read these before relying on it.
 - On GitLab CI the container image name is recorded, but not its digest. The digest appears in some runner logs but not in anything tfledger can read from inside the job.
 - The GitLab CI context is collected but has not yet been tested on a real runner.
 - OpenTofu support: untested.
-- Tested with Terraform 1.17.3 on Linux, on a workstation and on GitHub hosted runners.
+- Tested with Terraform 1.17.3 on Linux, on a workstation, on GitHub hosted runners and with an S3 backend.
 
 Planned: reconciling the ledger against CloudTrail, so that runs outside the wrapper become visible.
 
@@ -100,7 +100,7 @@ As of December 2026, a repository created with GitHub's SHA-256 object format pr
 
 ## Status
 
-Version 0.5.0. Early, and the ledger format may change before 1.0. Design decisions are recorded in `docs/adr/`, and the threat model is in `docs/threat-model.md`.
+Version 0.6.0. Early, and the ledger format may change before 1.0. Design decisions are recorded in `docs/adr/`, and the threat model is in `docs/threat-model.md`.
 
 ## License
 

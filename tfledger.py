@@ -19,7 +19,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 GENESIS = "0" * 64
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 INSTALLED = re.compile(r"Installed\s+(\S+)\s+v(\S+)\s+\((.*?)\)")
@@ -193,7 +193,9 @@ def sts():
     except ValueError:
         return {"error": out[:200]}
     arn = j.get("Arn", "")
-    if ":assumed-role/AWSReservedSSO_" in arn:
+    if arn.endswith(":root"):
+        kind = "root"
+    elif ":assumed-role/AWSReservedSSO_" in arn:
         kind = "sso_role"
     elif ":assumed-role/" in arn:
         kind = "assumed_role"
@@ -489,6 +491,7 @@ def cmd_report(a):
     flt = ", ".join("%s=%s" % (k, v) for k, v in (("since", a.since), ("until", a.until),
                     ("component", a.component), ("version", a.version)) if v) or "none"
     versions, systems, locks, creds, odd = Counter(), Counter(), Counter(), Counter(), set()
+    idkinds = Counter()
     failed = off_lock = 0
     for r, provs in rows:
         for p in provs:
@@ -496,6 +499,9 @@ def cmd_report(a):
         systems[r["context"]["system"]] += 1
         locks[lock_label(r)] += 1
         creds[r["identity"]["aws_credential_kind"]] += 1
+        k = (r["identity"].get("sts") or {}).get("arn_kind")
+        if k:
+            idkinds[k] += 1
         failed += 1 if r["exit_code"] != 0 else 0
         off_lock += 1 if any(not p["in_lock_file"] for p in r["providers"]) else 0
         for i in r["installed_this_run"]:
@@ -511,6 +517,7 @@ def cmd_report(a):
            "- Run systems: %s" % counts(systems),
            "- Lock file state at run time: %s" % counts(locks),
            "- AWS credential kinds: %s" % counts(creds),
+           "- AWS identity types (runs with --sts only): %s" % counts(idkinds),
            "- Runs that did not exit 0: %d" % failed,
            "- Runs with a provider on disk that is not in the lock file: %d" % off_lock,
            "- Providers with signing other than HashiCorp: %s" % ("; ".join(sorted(odd)) or "none"), "",
