@@ -73,7 +73,7 @@ JSON Lines, one entry per line. Each entry holds the hash of the previous entry 
     path: out/
 ```
 
-Set `terraform_wrapper: false` so the setup action does not wrap the binary a second time. A complete workflow is in `.github/workflows/ledger-demo.yml`.
+Set `terraform_wrapper: false` so the setup action does not wrap the binary a second time. A complete workflow is in `.github/workflows/ledger-demo.yml`, which pins every action to a commit SHA. A pin guarantees the same bytes on every run. It does not mean those bytes were reviewed, so read the diff before you move a pin.
 
 ## Limits
 
@@ -100,7 +100,7 @@ As of December 2026, a repository created with GitHub's SHA-256 object format pr
 
 ## Status
 
-Version 0.5.0. Early, and the ledger format may change before 1.0.
+Version 0.5.0. Early, and the ledger format may change before 1.0. Design decisions are recorded in `docs/adr/`, and the threat model is in `docs/threat-model.md`.
 
 ## License
 
