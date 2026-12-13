@@ -104,7 +104,7 @@ Version 0.6.0. Early, and the ledger format may change before 1.0. Design decisi
 
 ## Contact
 
-Questions and ideas: open an issue, or write to mayankshekharsingh@gmail.com. Security reports go through GitHub private vulnerability reporting, as described in `SECURITY.md`.
+Questions and ideas: start a discussion or open an issue, or write to mayankshekharsingh@gmail.com. Security reports go through GitHub private vulnerability reporting, as described in `SECURITY.md`.
 
 ## License
 
