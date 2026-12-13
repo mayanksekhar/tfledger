@@ -1,0 +1,25 @@
+name: ledger-demo
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    env:
+      TFLEDGER_FILE: ${{ github.workspace }}/out/ledger.jsonl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: init and plan through the ledger
+        working-directory: demo
+        run: |
+          python3 ../tfledger.py run -- terraform init
+          python3 ../tfledger.py run -- terraform plan
+      - name: evidence report
+        run: python3 tfledger.py report --component hashicorp/aws --out out/report.md --cdx-dir out/cdx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ledger-evidence
+          path: out/
