@@ -102,6 +102,10 @@ As of December 2026, a repository created with GitHub's SHA-256 object format pr
 
 Version 0.6.0. Early, and the ledger format may change before 1.0. Design decisions are recorded in `docs/adr/`, and the threat model is in `docs/threat-model.md`.
 
+## Contact
+
+Questions and ideas: open an issue, or write to mayankshekharsingh@gmail.com. Security reports go through GitHub private vulnerability reporting, as described in `SECURITY.md`.
+
 ## License
 
 Apache-2.0.
