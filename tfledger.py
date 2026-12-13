@@ -19,7 +19,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 GENESIS = "0" * 64
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 INSTALLED = re.compile(r"Installed\s+(\S+)\s+v(\S+)\s+\((.*?)\)")
@@ -56,6 +56,13 @@ def digest(rec):
 
 def ledger_path(a):
     return Path(a.ledger or os.environ.get("TFLEDGER_FILE") or Path.home() / ".tfledger" / "ledger.jsonl")
+
+
+def existing_ledger(a):
+    path = ledger_path(a)
+    if not path.is_file():
+        sys.exit("error: no ledger file at %s" % path)
+    return path
 
 
 def load(path):
@@ -334,7 +341,7 @@ def cmd_record(a):
 
 def cmd_verify(a):
     prev, n = GENESIS, 0
-    for n, r in enumerate(load(ledger_path(a)), 1):
+    for n, r in enumerate(load(existing_ledger(a)), 1):
         if r.get("prev") != prev or r.get("hash") != digest(r):
             print("BROKEN at entry %d (%s)" % (n, r.get("id")))
             return 1
@@ -349,7 +356,7 @@ def short(p):
 
 def cmd_query(a):
     rows = []
-    for r in load(ledger_path(a)):
+    for r in load(existing_ledger(a)):
         t = r["started"]
         if a.since and t[:len(a.since)] < a.since:
             continue
@@ -425,7 +432,7 @@ def cdx(r):
 
 
 def cmd_export(a):
-    runs = load(ledger_path(a))
+    runs = load(existing_ledger(a))
     pick = [r for r in runs if r["id"].startswith(a.id)] if a.id else runs[-1:]
     if len(pick) != 1:
         print("tfledger: need exactly one run, matched %d" % len(pick), file=sys.stderr)
@@ -436,7 +443,7 @@ def cmd_export(a):
 
 def select_runs(a):
     rows = []
-    for r in load(ledger_path(a)):
+    for r in load(existing_ledger(a)):
         t = r["started"]
         if a.since and t[:len(a.since)] < a.since:
             continue
@@ -475,7 +482,7 @@ def lock_label(r):
 
 
 def cmd_report(a):
-    path = ledger_path(a)
+    path = existing_ledger(a)
     total = len(load(path))
     ok, n, head = chain(path)
     rows = select_runs(a)
